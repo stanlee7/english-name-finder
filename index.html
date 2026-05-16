@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>English Name Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', 'Noto Sans KR', -apple-system, sans-serif;
+    background: #ffffff;
+    color: #171717;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 56px 24px 80px;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .sub {
+    margin-top: 8px;
+    color: #737373;
+    font-size: 14px;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .section {
+    margin-top: 36px;
+  }
+  .label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #525252;
+    margin-bottom: 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    padding: 10px 18px;
+    border: 1px solid #e5e5e5;
+    background: #ffffff;
+    color: #525252;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .pill:hover {
+    border-color: #a3a3a3;
+  }
+  .pill.active {
+    background: #16a34a;
+    color: #ffffff;
+    border-color: #16a34a;
+  }
+  .cta {
+    margin-top: 40px;
+    width: 100%;
+    padding: 14px 0;
+    background: #16a34a;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .cta:hover:not(:disabled) {
+    background: #15803d;
+  }
+  .cta:disabled {
+    background: #e5e5e5;
+    color: #a3a3a3;
+    cursor: not-allowed;
+  }
+  .results {
+    margin-top: 48px;
+  }
+  .results-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    color: #a3a3a3;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .results-header::before,
+  .results-header::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #f0f0f0;
+  }
+  .result-item {
+    padding: 20px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .result-item:last-child {
+    border-bottom: none;
+  }
+  .result-name {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #15803d;
+  }
+  .result-pron {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #737373;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .empty {
+    margin-top: 32px;
+    text-align: center;
+    color: #a3a3a3;
+    font-size: 13px;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>English Name Finder</h1>
+    <p class="sub">성별과 무드를 고르면 어울리는 영어이름을 추천해드려요</p>
+
+    <div class="section">
+      <div class="label">성별</div>
+      <div class="pills" id="gender-pills">
+        <button class="pill" data-gender="female">여성</button>
+        <button class="pill" data-gender="male">남성</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">무드</div>
+      <div class="pills" id="mood-pills">
+        <button class="pill" data-mood="elegant">우아한</button>
+        <button class="pill" data-mood="lively">발랄한</button>
+        <button class="pill" data-mood="strong">강한</button>
+        <button class="pill" data-mood="exotic">이국적인</button>
+      </div>
+    </div>
+
+    <button class="cta" id="cta" disabled>추천 받기</button>
+
+    <div id="results-container"></div>
+  </div>
+
+<script>
+  const NAMES = {
+    female: {
+      elegant: [
+        { name: "Aurora", pron: "오로라" },
+        { name: "Celeste", pron: "셀레스트" },
+        { name: "Vivienne", pron: "비비안" },
+        { name: "Genevieve", pron: "제네비브" },
+        { name: "Isabella", pron: "이사벨라" },
+        { name: "Seraphina", pron: "세라피나" },
+        { name: "Eloise", pron: "엘로이즈" },
+        { name: "Anastasia", pron: "아나스타시아" },
+        { name: "Cordelia", pron: "코델리아" },
+        { name: "Beatrice", pron: "베아트리체" }
+      ],
+      lively: [
+        { name: "Daisy", pron: "데이지" },
+        { name: "Lily", pron: "릴리" },
+        { name: "Chloe", pron: "클로이" },
+        { name: "Ruby", pron: "루비" },
+        { name: "Mia", pron: "미아" },
+        { name: "Zoe", pron: "조이" },
+        { name: "Poppy", pron: "포피" },
+        { name: "Sophie", pron: "소피" },
+        { name: "Bella", pron: "벨라" },
+        { name: "Lucy", pron: "루시" }
+      ],
+      strong: [
+        { name: "Athena", pron: "아테나" },
+        { name: "Valentina", pron: "발렌티나" },
+        { name: "Alexis", pron: "알렉시스" },
+        { name: "Diana", pron: "다이애나" },
+        { name: "Victoria", pron: "빅토리아" },
+        { name: "Scarlett", pron: "스칼렛" },
+        { name: "Roxanne", pron: "록산" },
+        { name: "Maxine", pron: "맥신" },
+        { name: "Reagan", pron: "리건" },
+        { name: "Logan", pron: "로건" }
+      ],
+      exotic: [
+        { name: "Esmeralda", pron: "에스메랄다" },
+        { name: "Yara", pron: "야라" },
+        { name: "Nadia", pron: "나디아" },
+        { name: "Anaya", pron: "아나야" },
+        { name: "Saoirse", pron: "시얼샤" },
+        { name: "Maeve", pron: "메이브" },
+        { name: "Zara", pron: "자라" },
+        { name: "Lila", pron: "라일라" },
+        { name: "Indira", pron: "인디라" },
+        { name: "Suri", pron: "수리" }
+      ]
+    },
+    male: {
+      elegant: [
+        { name: "Sebastian", pron: "세바스찬" },
+        { name: "Theodore", pron: "시어도어" },
+        { name: "Julian", pron: "줄리안" },
+        { name: "Lawrence", pron: "로렌스" },
+        { name: "Benjamin", pron: "벤자민" },
+        { name: "Frederick", pron: "프레드릭" },
+        { name: "Nathaniel", pron: "너새니얼" },
+        { name: "Vincent", pron: "빈센트" },
+        { name: "Edward", pron: "에드워드" },
+        { name: "Charles", pron: "찰스" }
+      ],
+      lively: [
+        { name: "Leo", pron: "레오" },
+        { name: "Max", pron: "맥스" },
+        { name: "Finn", pron: "핀" },
+        { name: "Jack", pron: "잭" },
+        { name: "Eli", pron: "일라이" },
+        { name: "Ben", pron: "벤" },
+        { name: "Toby", pron: "토비" },
+        { name: "Sam", pron: "샘" },
+        { name: "Jude", pron: "주드" },
+        { name: "Ollie", pron: "올리" }
+      ],
+      strong: [
+        { name: "Maximus", pron: "막시무스" },
+        { name: "Alexander", pron: "알렉산더" },
+        { name: "Kai", pron: "카이" },
+        { name: "Atlas", pron: "아틀라스" },
+        { name: "Rex", pron: "렉스" },
+        { name: "Hunter", pron: "헌터" },
+        { name: "Bjorn", pron: "비요른" },
+        { name: "Knox", pron: "녹스" },
+        { name: "Magnus", pron: "매그너스" },
+        { name: "Axel", pron: "액셀" }
+      ],
+      exotic: [
+        { name: "Mateo", pron: "마테오" },
+        { name: "Adrian", pron: "에이드리언" },
+        { name: "Dimitri", pron: "디미트리" },
+        { name: "Rafael", pron: "라파엘" },
+        { name: "Kian", pron: "키안" },
+        { name: "Andres", pron: "안드레스" },
+        { name: "Pablo", pron: "파블로" },
+        { name: "Lucian", pron: "루시안" },
+        { name: "Cyrus", pron: "사이러스" },
+        { name: "Nikolai", pron: "니콜라이" }
+      ]
+    }
+  };
+
+  let selectedGender = null;
+  let selectedMood = null;
+
+  const genderPills = document.getElementById('gender-pills');
+  const moodPills = document.getElementById('mood-pills');
+  const cta = document.getElementById('cta');
+  const resultsContainer = document.getElementById('results-container');
+
+  function updateCta() {
+    cta.disabled = !(selectedGender && selectedMood);
+  }
+
+  function bindPills(container, onSelect) {
+    container.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      container.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      onSelect(btn.dataset);
+      updateCta();
+    });
+  }
+
+  bindPills(genderPills, (data) => { selectedGender = data.gender; });
+  bindPills(moodPills, (data) => { selectedMood = data.mood; });
+
+  function shuffle(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  cta.addEventListener('click', () => {
+    if (!selectedGender || !selectedMood) return;
+    const pool = NAMES[selectedGender][selectedMood];
+    const picks = shuffle(pool).slice(0, 6);
+    renderResults(picks);
+  });
+
+  function renderResults(picks) {
+    resultsContainer.innerHTML = `
+      <div class="results">
+        <div class="results-header">추천 결과</div>
+        ${picks.map(p => `
+          <div class="result-item">
+            <div class="result-name">${p.name}</div>
+            <div class="result-pron">${p.pron}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+</body>
+</html>
